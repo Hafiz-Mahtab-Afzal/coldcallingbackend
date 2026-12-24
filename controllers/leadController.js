@@ -22,8 +22,10 @@ const buildQuery = ({ country, city, district, category, outcome, day, website, 
   }
   if (category) query.category = allowed && !allowed.includes(category) ? { $in: [] } : category;
   else if (allowed) query.category = { $in: allowed };
-  if (outcome === 'none') query.$expr = { $eq: [{ $size: { $ifNull: ['$outcomes', []] } }, 0] };
-  else if (outcome && OUTCOMES.includes(outcome)) query.outcomes = outcome;
+  // a lead you have already ticked leaves the list: it comes back only under its
+  // own outcome chip, so the default view is always what is still to call
+  if (outcome && OUTCOMES.includes(outcome)) query.outcomes = outcome;
+  else query.$expr = { $eq: [{ $size: { $ifNull: ['$outcomes', []] } }, 0] };
   if (day) query.dayIndex = Number(day);
   if (website === 'yes') query.hasWebsite = true;
   if (website === 'no') query.hasWebsite = false;
